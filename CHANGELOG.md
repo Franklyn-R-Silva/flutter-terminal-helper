@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
 ### Added
 
 - **Ask AI to fix**: when a command fails in the Flutter terminal, one click saves
@@ -209,7 +211,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sidebar TreeView with categorized Flutter and Dart CLI commands.
 - One-click paste of a command into the active terminal.
 
-[Unreleased]: https://github.com/Franklyn-R-Silva/flutter-terminal-helper/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/Franklyn-R-Silva/flutter-terminal-helper/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Franklyn-R-Silva/flutter-terminal-helper/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/Franklyn-R-Silva/flutter-terminal-helper/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Franklyn-R-Silva/flutter-terminal-helper/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Franklyn-R-Silva/flutter-terminal-helper/compare/v0.4.0...v0.5.0
