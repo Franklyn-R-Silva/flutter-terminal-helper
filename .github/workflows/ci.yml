@@ -46,7 +46,9 @@ jobs:
 
       # pretest builds out/ (tsc) and dist/ (esbuild). VS Code needs a display
       # server to run the integration tests headlessly.
+      # The tests run on VS Code's own Node, so one matrix leg is enough.
       - name: Test
+        if: matrix.node-version == '24.x'
         run: xvfb-run -a npm test
 
       - name: Package .vsix
