@@ -155,7 +155,7 @@ skips versions that are already published.
 flutter-terminal-helper/
 ├── src/
 │   ├── data/              # Command database (typed categories)
-│   ├── terminal/          # Dedicated-terminal handling
+│   ├── terminal/          # Dedicated terminal, FVM, AI agent hand-off
 │   ├── views/             # Sidebar TreeView + command registration
 │   └── extension.ts       # Main entry point
 ├── images/                # Icon artwork
@@ -164,7 +164,7 @@ flutter-terminal-helper/
 └── README.md              # Documentation
 ```
 
-See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the full layout.
+See the Architecture section of [CLAUDE.md](CLAUDE.md) for how the pieces fit together.
 
 ## 🎯 Areas We Need Help With
 

@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Ask AI to fix**: when a command fails in the Flutter terminal, one click saves
+  the command, exit code and output to `.dart_tool/flutter_helper/last-failure.md`
+  and hands it to your terminal AI agent (`flutterHelper.aiAgent`: `claude`,
+  `codex`, `gemini`…). A running agent session is reused.
+- **Open AI agent** (✨ in the view title) starts the agent in its own terminal.
+- **Hot reload for terminal `flutter run`**: hot reload/restart buttons while an app
+  runs, and automatic hot reload when Dart files change on disk, including edits
+  made by AI agents (`flutterHelper.hotReloadOnChange`).
+
+### Fixed
+
+- Commands were typed into a terminal that was still running something. In a
+  running `flutter run`, letters act as keys (`r` reloads, `d` detaches, `q`
+  quits), so clicking "Clean" mangled the session. A busy terminal is now skipped
+  (needs terminal shell integration; without it, nothing changes).
+- `get create page:` now prompts for the page name (`page:home`) instead of being
+  sent without it.
+- The `reuseTerminal` description now says what `false` does (use the active
+  terminal), which is what the code always did.
+
+### Changed
+
+- Requires VS Code 1.93+ (terminal shell integration API). All the supported forks
+  are on newer bases.
+
 ## [0.6.1] - 2026-11-27
 
 ### Fixed

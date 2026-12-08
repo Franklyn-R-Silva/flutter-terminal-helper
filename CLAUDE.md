@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A VS Code extension ("Flutter Terminal Helper") that adds an Activity Bar sidebar
 listing Flutter/Dart CLI commands grouped by category. Clicking a command pastes or
-runs it in a dedicated terminal. It targets VS Code 1.80+ and Open VSX–compatible
+runs it in a dedicated terminal. It targets VS Code 1.93+ and Open VSX–compatible
 forks (Antigravity, Windsurf, Cursor, VSCodium).
 
 ## Commands
@@ -30,8 +30,9 @@ build and runs `out/test/**/*.test.js` in the extension host. `pretest` builds b
 `--grep`: `npx vscode-test --grep "localization"`. On Linux/CI the host needs a display —
 CI wraps it with `xvfb-run`. To debug interactively instead, press **F5**.
 
-CI (`.github/workflows/ci.yml`) runs check-types, lint (`--max-warnings=0`), format:check,
-the test suite, and `.vsix` packaging on Node 22 & 24.
+CI (`.github/workflows/ci.yml`) runs check-types, lint (`--max-warnings=0`) and format:check
+on Node 22 & 24; the test suite and `.vsix` packaging run once, on Node 24 (the tests run on
+VS Code's own Node, so the matrix Node doesn't change them).
 
 Releases use `npm run version:patch|minor|major` (bumps + tags) and `git push --follow-tags`;
 `release.yml` then creates the GitHub Release and publishes to Open VSX **and** the VS Code
@@ -70,6 +71,13 @@ that renders it → a terminal manager that acts on the selected command.
   before sending it may prompt for a trailing argument (`needsArgument`, gated by
   `promptForArguments`) and rewrite `flutter`/`dart` to run under FVM (`applyFvm`, pure +
   unit-tested, driven by `useFvm`). `runDefaultAction()` reads `flutterHelper.clickAction`.
+- **`src/terminal/aiAgent.ts`** — hands a failed command to a terminal AI agent
+  (`flutterHelper.aiAgent`): writes `.dart_tool/flutter_helper/last-failure.md` and sends a
+  one-line, shell-safe prompt (`fixPrompt()`; a running agent session gets the absolute path).
+  `cleanOutput`/`failureReport`/`isAgentCommand` are pure and unit-tested. `aiAgent` has
+  `application` scope so a workspace can never choose the command it runs. Shell-integration tracking (busy guard, `flutter run` hot reload targets,
+  failure capture) lives in `terminalManager.trackTerminals`; without shell integration those
+  features silently do nothing.
 - **`src/state/stores.ts`** — `FavoritesStore` and `RecentStore` over an injected
   `vscode.Memento` (`context.globalState`), kept injectable so they're unit-tested with a
   fake. The tree prepends **⭐ Favorites** / **🕘 Recent** dynamic categories from these;
@@ -103,8 +111,9 @@ to type-check; bump both together.
   2. **Runtime strings** in `.ts` files use `vscode.l10n.t("English source")`; the English
      text is the key and Portuguese translations live in `l10n/bundle.l10n.pt-br.json`.
   When you add a `vscode.l10n.t(...)` call or a `%key%`, add the matching pt-br translation.
-  The `src/test/l10n.test.ts` coverage test fails if any catalog category name or command
-  description lacks a pt-br entry, so a missing translation is caught by `npm test`.
+  The `src/test/l10n.test.ts` coverage test fails if any catalog category name, command
+  description or literal `vscode.l10n.t("…")` string lacks a pt-br entry, or if the two
+  `package.nls*.json` files have different keys, so a missing translation is caught by `npm test`.
 - **Language split**: user-facing documentation is in **English**; extension UI is localized
   (English + pt-BR); code comments are in **Portuguese/English mix per the repo** — match the
   surrounding file. (See the memory note: docs English, UI + comments pt-BR.)
