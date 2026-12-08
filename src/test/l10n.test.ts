@@ -1,7 +1,8 @@
 // src/test/l10n.test.ts
 // Guards translation completeness: every localizable string in the catalog
-// (category names + command descriptions) must have a pt-BR entry so a new
-// command can never ship with an untranslated tooltip.
+// (category names + command descriptions), every literal vscode.l10n.t("…")
+// in the source and every manifest %key% must have a pt-BR entry, so nothing
+// ships untranslated.
 
 import * as assert from "assert";
 import * as fs from "fs";
@@ -37,6 +38,36 @@ suite("pt-BR localization coverage", () => {
       [...missing],
       [],
       "missing description translations"
+    );
+  });
+
+  test("every literal vscode.l10n.t() string is translated", () => {
+    const srcDir = path.join(repoRoot, "src");
+    const missing: string[] = [];
+    for (const file of fs.readdirSync(srcDir, { recursive: true })) {
+      const name = String(file);
+      if (!name.endsWith(".ts") || name.startsWith(`test${path.sep}`)) {
+        continue;
+      }
+      const code = fs.readFileSync(path.join(srcDir, name), "utf8");
+      // First argument when it is a string literal ('…' or "…", no escapes in our sources).
+      for (const m of code.matchAll(/l10n\.t\(\s*(["'])(.*?)\1/gs)) {
+        if (!(m[2] in bundle)) {
+          missing.push(m[2]);
+        }
+      }
+    }
+    assert.deepStrictEqual(missing, [], "missing runtime translations");
+  });
+
+  test("package.nls.json and package.nls.pt-br.json have the same keys", () => {
+    const keys = (file: string) =>
+      Object.keys(
+        JSON.parse(fs.readFileSync(path.join(repoRoot, file), "utf8"))
+      ).sort();
+    assert.deepStrictEqual(
+      keys("package.nls.pt-br.json"),
+      keys("package.nls.json")
     );
   });
 

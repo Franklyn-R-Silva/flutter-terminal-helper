@@ -150,5 +150,10 @@
   "$(copy) Command copied": "$(copy) Comando copiado",
   "Could not send the command to the terminal: {0}": "Não foi possível enviar o comando ao terminal: {0}",
   "Flutter Helper: the action failed. {0}": "Flutter Helper: a ação falhou. {0}",
+  "Ask AI to fix": "Pedir para a IA corrigir",
+  "\"{0}\" failed (exit code {1}).": "\"{0}\" falhou (código de saída {1}).",
+  "No failed command yet. Failures in the Flutter terminal show up here.": "Nenhum comando falhou ainda. Falhas no terminal Flutter aparecem aqui.",
+  "No flutter run found in a terminal with shell integration.": "Nenhum flutter run encontrado num terminal com shell integration.",
+  "Open a folder first so the AI agent can read the report.": "Abra uma pasta primeiro para que o agente de IA possa ler o relatório.",
   "Flutter Helper failed to activate: {0}": "Falha ao ativar o Flutter Helper: {0}"
 }

@@ -12,7 +12,15 @@ import {
   type FlutterCommand,
 } from "../data/flutter_commands_categorized";
 import { loadCommandCategories } from "../data/commandsRepository";
-import { runDefaultAction, sendToTerminal } from "../terminal/terminalManager";
+import {
+  type FailedRun,
+  runDefaultAction,
+  sendToRunningApps,
+  sendToTerminal,
+  trackTerminals,
+  withFvm,
+} from "../terminal/terminalManager";
+import { askAiToFix, openAiAgent } from "../terminal/aiAgent";
 import { FavoritesStore, RecentStore } from "../state/stores";
 
 type TreeChange = CommandItem | undefined | null | void;
@@ -324,7 +332,8 @@ export function registerCommandsTreeView(
   register("flutterHelper.copyCommand", async (arg) => {
     const command = resolveCommand(arg);
     if (command) {
-      await vscode.env.clipboard.writeText(command.trim());
+      // Same FVM rewrite as run/paste, so a pasted copy uses the pinned SDK.
+      await vscode.env.clipboard.writeText(withFvm(command.trim()));
       vscode.window.setStatusBarMessage(
         vscode.l10n.t("$(copy) Command copied"),
         2000
@@ -379,6 +388,72 @@ export function registerCommandsTreeView(
       provider.update();
     }
   });
+
+  // AI agents: a failed command in the dedicated terminal can be handed to the
+  // agent (Claude Code, Codex, Gemini CLI…) with its output in one click.
+  let lastFailure: FailedRun | undefined;
+  trackTerminals(context, async (run) => {
+    lastFailure = run;
+    const ask = vscode.l10n.t("Ask AI to fix");
+    const choice = await vscode.window.showWarningMessage(
+      vscode.l10n.t('"{0}" failed (exit code {1}).', run.command, run.exitCode),
+      ask
+    );
+    if (choice === ask) {
+      // Pass this run: lastFailure may already be a newer failure.
+      await vscode.commands.executeCommand("flutterHelper.askAiToFix", run);
+    }
+  });
+
+  register("flutterHelper.askAiToFix", async (arg) => {
+    // From the notification: that run. From the palette: the latest failure.
+    const run = (arg as FailedRun | undefined) ?? lastFailure;
+    if (!run) {
+      vscode.window.showInformationMessage(
+        vscode.l10n.t(
+          "No failed command yet. Failures in the Flutter terminal show up here."
+        )
+      );
+      return;
+    }
+    await askAiToFix(run);
+  });
+
+  register("flutterHelper.openAiAgent", () => openAiAgent());
+
+  const hotKey = (key: string) => {
+    if (sendToRunningApps(key) === 0) {
+      vscode.window.showInformationMessage(
+        vscode.l10n.t(
+          "No flutter run found in a terminal with shell integration."
+        )
+      );
+    }
+  };
+  register("flutterHelper.hotReload", () => hotKey("r"));
+  register("flutterHelper.hotRestart", () => hotKey("R"));
+
+  // Hot reload `flutter run` sessions in the terminal whenever Dart files change
+  // on disk: editor saves *and* edits made by AI agents, which bypass the editor.
+  const dartWatcher = vscode.workspace.createFileSystemWatcher("**/*.dart");
+  let reloadTimer: ReturnType<typeof setTimeout> | undefined;
+  const onDartChange = (uri: vscode.Uri) => {
+    const enabled = vscode.workspace
+      .getConfiguration("flutterHelper")
+      .get<boolean>("hotReloadOnChange", true);
+    if (!enabled || /\/(\.dart_tool|build)\//.test(uri.path)) {
+      return;
+    }
+    clearTimeout(reloadTimer);
+    // Debounced: agents and build_runner touch several files in a row.
+    reloadTimer = setTimeout(() => sendToRunningApps("r"), 800);
+  };
+  context.subscriptions.push(
+    dartWatcher,
+    dartWatcher.onDidChange(onDartChange),
+    dartWatcher.onDidCreate(onDartChange),
+    { dispose: () => clearTimeout(reloadTimer) }
+  );
 
   // Reload when the user edits their custom commands so the sidebar updates.
   context.subscriptions.push(

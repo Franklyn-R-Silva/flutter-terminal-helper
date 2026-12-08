@@ -36,7 +36,9 @@ editor's display language.
 | ✏️ **Argument prompts** | Commands that need a value (`pub add`, `run -d`, `fvm use`) ask for it before sending. |
 | 🧭 **FVM aware** | Runs `flutter`/`dart` through `fvm` automatically when the project has an `.fvmrc`. |
 | 🧩 **Your own commands** | Add team or project commands through a setting; they get their own category. |
-| 🖥️ **One dedicated terminal** | Reuses a single named terminal instead of opening a new one per command. |
+| 🖥️ **One dedicated terminal** | Reuses a single named terminal, and never types into one that is still running something (like `flutter run`). |
+| 🤖 **AI agent hand-off** | When a command fails in the Flutter terminal, **Ask AI to fix** gives the command and its output to Claude Code, Codex, Gemini CLI or any terminal agent. |
+| ⚡ **Hot reload from the terminal** | A `flutter run` in the terminal hot reloads when Dart files change, including edits made by an AI agent. Buttons for hot reload/restart appear while it runs. |
 | 🪶 **Lightweight** | One ~20 KB file, no runtime dependencies, loads only when you open the view or search. |
 
 ## Installation
@@ -56,7 +58,7 @@ From a terminal: `code --install-extension Franklyn-R-Silva.flutter-terminal-hel
 [GitHub Releases](https://github.com/Franklyn-R-Silva/flutter-terminal-helper/releases)
 and use **Extensions: Install from VSIX…**.
 
-**Requirements:** VS Code 1.80 or later (or a fork based on it). Flutter, Dart and the
+**Requirements:** VS Code 1.93 or later (or a fork based on it). Flutter, Dart and the
 other CLIs only need to be installed to actually run their commands.
 
 ## Usage
@@ -97,11 +99,26 @@ Adding one is a one-line change.
 | --- | --- | --- |
 | `flutterHelper.clickAction` | `paste` | What a click does: `paste` (review first) or `run` (execute immediately). |
 | `flutterHelper.terminalName` | `Flutter` | Name of the dedicated terminal. |
-| `flutterHelper.reuseTerminal` | `true` | Reuse the dedicated terminal instead of creating a new one each time. |
+| `flutterHelper.reuseTerminal` | `true` | Reuse the dedicated terminal. When off, commands go to the active terminal. A busy terminal is never typed into. |
 | `flutterHelper.customCommands` | `[]` | Your own commands, shown in a **⭐ Custom Commands** category. |
 | `flutterHelper.promptForArguments` | `true` | Ask for a value when a command expects an argument. |
 | `flutterHelper.useFvm` | `auto` | Run `flutter`/`dart` through FVM: `auto` (detect `.fvmrc`), `on` or `off`. |
 | `flutterHelper.recentLimit` | `8` | How many recent commands to keep (`0` disables the list). |
+| `flutterHelper.aiAgent` | `claude` | Command that starts your AI agent: `claude`, `codex`, `gemini`, or any CLI that takes a prompt as its first argument. |
+| `flutterHelper.hotReloadOnChange` | `true` | Hot reload a terminal `flutter run` when a Dart file changes on disk. |
+
+### AI agents in the terminal
+
+Click ✨ in the view title to open your agent (`flutterHelper.aiAgent`) in its own
+terminal. When a command fails in the Flutter terminal, a notification offers
+**Ask AI to fix**: the command, exit code and the last lines of output are saved to
+`.dart_tool/flutter_helper/last-failure.md` (git-ignored) and the agent is asked to
+read it and fix the cause. If the agent is already running in any terminal, the
+prompt goes to that session; otherwise a new one starts with the prompt.
+
+Following commands, failures and `flutter run` sessions needs the terminal's
+[shell integration](https://code.visualstudio.com/docs/terminal/shell-integration)
+(on by default for bash, zsh, fish and PowerShell).
 
 ### Custom commands
 
@@ -127,6 +144,9 @@ save.
 - **Nothing runs on its own:** commands are only sent when you click them, and by
   default they are pasted for review, not executed.
 - **No telemetry and no network access.** The extension only talks to the local terminal.
+- **Your output stays yours:** terminal output is only written to the report and given
+  to your AI agent when you click **Ask AI to fix**. `aiAgent` can only be set in
+  your user settings, so a project can't choose what the ✨ button runs.
 
 **How the project is maintained**
 

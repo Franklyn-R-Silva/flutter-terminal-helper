@@ -2,7 +2,12 @@
 // Unit tests for the pure terminal helpers (FVM rewrite + argument detection).
 
 import * as assert from "assert";
-import { applyFvm, needsArgument } from "../terminal/terminalManager";
+import {
+  applyFvm,
+  isFlutterAppCommand,
+  needsArgument,
+  withArgument,
+} from "../terminal/terminalManager";
 
 suite("applyFvm", () => {
   test("off never rewrites", () => {
@@ -55,9 +60,50 @@ suite("needsArgument", () => {
     assert.strictEqual(needsArgument("supabase link --project-ref "), true);
   });
 
+  test("true for name-suffix commands like `get create page:`", () => {
+    assert.strictEqual(needsArgument("get create page:"), true);
+  });
+
   test("false for complete commands", () => {
     assert.strictEqual(needsArgument("flutter run"), false);
     assert.strictEqual(needsArgument(""), false);
     assert.strictEqual(needsArgument("   "), false);
+  });
+});
+
+suite("withArgument", () => {
+  test("appends after a trailing space or colon", () => {
+    assert.strictEqual(
+      withArgument("flutter pub add ", " http "),
+      "flutter pub add http"
+    );
+    assert.strictEqual(
+      withArgument("get create page:", "home"),
+      "get create page:home"
+    );
+  });
+
+  test("an empty value sends the bare command", () => {
+    assert.strictEqual(
+      withArgument("flutter pub add ", "  "),
+      "flutter pub add"
+    );
+  });
+});
+
+suite("isFlutterAppCommand", () => {
+  test("matches run/attach sessions, with or without FVM", () => {
+    assert.ok(isFlutterAppCommand("flutter run"));
+    assert.ok(isFlutterAppCommand("fvm flutter run -d chrome"));
+    assert.ok(isFlutterAppCommand("flutter clean && flutter run"));
+    assert.ok(isFlutterAppCommand("flutter attach"));
+  });
+
+  test("ignores other commands", () => {
+    assert.ok(!isFlutterAppCommand("flutter build apk"));
+    assert.ok(!isFlutterAppCommand("flutterfire configure"));
+    assert.ok(!isFlutterAppCommand("dart run build_runner build"));
+    // No hot reload in release/profile mode.
+    assert.ok(!isFlutterAppCommand("flutter run --release"));
   });
 });

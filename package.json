@@ -35,10 +35,15 @@
     "riverpod",
     "getx",
     "favorites",
-    "mobile"
+    "mobile",
+    "ai",
+    "claude",
+    "gemini",
+    "codex",
+    "hot reload"
   ],
   "engines": {
-    "vscode": "^1.80.0"
+    "vscode": "^1.93.0"
   },
   "categories": [
     "Other",
@@ -125,6 +130,30 @@
         "title": "%cmd.clearRecent.title%",
         "category": "Flutter Helper",
         "icon": "$(clear-all)"
+      },
+      {
+        "command": "flutterHelper.openAiAgent",
+        "title": "%cmd.openAiAgent.title%",
+        "category": "Flutter Helper",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "flutterHelper.askAiToFix",
+        "title": "%cmd.askAiToFix.title%",
+        "category": "Flutter Helper",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "flutterHelper.hotReload",
+        "title": "%cmd.hotReload.title%",
+        "category": "Flutter Helper",
+        "icon": "$(zap)"
+      },
+      {
+        "command": "flutterHelper.hotRestart",
+        "title": "%cmd.hotRestart.title%",
+        "category": "Flutter Helper",
+        "icon": "$(debug-restart)"
       }
     ],
     "menus": {
@@ -148,9 +177,27 @@
         {
           "command": "flutterHelper.removeFavorite",
           "when": "false"
+        },
+        {
+          "command": "flutterHelper.hotReload",
+          "when": "flutterHelper.appRunning"
+        },
+        {
+          "command": "flutterHelper.hotRestart",
+          "when": "flutterHelper.appRunning"
         }
       ],
       "view/title": [
+        {
+          "command": "flutterHelper.hotReload",
+          "when": "view == flutterCommands && flutterHelper.appRunning",
+          "group": "navigation@0"
+        },
+        {
+          "command": "flutterHelper.hotRestart",
+          "when": "view == flutterCommands && flutterHelper.appRunning",
+          "group": "navigation@0"
+        },
         {
           "command": "flutterHelper.searchCommands",
           "when": "view == flutterCommands",
@@ -160,6 +207,16 @@
           "command": "flutterHelper.refreshCommands",
           "when": "view == flutterCommands",
           "group": "navigation@2"
+        },
+        {
+          "command": "flutterHelper.openAiAgent",
+          "when": "view == flutterCommands",
+          "group": "navigation@3"
+        },
+        {
+          "command": "flutterHelper.askAiToFix",
+          "when": "view == flutterCommands",
+          "group": "ai@1"
         }
       ],
       "view/item/context": [
@@ -293,6 +350,17 @@
           "minimum": 0,
           "maximum": 50,
           "description": "%config.recentLimit.desc%"
+        },
+        "flutterHelper.aiAgent": {
+          "type": "string",
+          "default": "claude",
+          "scope": "application",
+          "markdownDescription": "%config.aiAgent.desc%"
+        },
+        "flutterHelper.hotReloadOnChange": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.hotReloadOnChange.desc%"
         }
       }
     },
@@ -364,7 +432,7 @@
     "@eslint/js": "^10.0.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.7",
-    "@types/vscode": "1.80.0",
+    "@types/vscode": "1.93.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
