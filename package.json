@@ -431,19 +431,19 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/mocha": "^10.0.10",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "@types/vscode": "1.93.0",
-    "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.1.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.1.9",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "mocha": "^12.0.3",
-    "ovsx": "^1.4.0",
-    "prettier": "^3.10.1",
+    "ovsx": "^1.5.0",
+    "prettier": "^3.10.3",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.63.0"
+    "typescript-eslint": "^8.79.0"
   },
   "overrides": {
     "@vscode/test-cli": {
